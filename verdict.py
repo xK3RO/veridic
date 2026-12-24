@@ -1,3 +1,10 @@
+def unwrap(text):
+    # Swift prints Optional(5) where LLDB shows 5
+    if text.startswith("Optional(") and text.endswith(")"):
+        return text[len("Optional("):-1]
+    return text
+
+
 def is_whole_number(text):
     try:
         int(text)
@@ -7,6 +14,7 @@ def is_whole_number(text):
 
 
 def same_value(real, shown):
+    real = unwrap(real)
     if real == shown:
         return True
     # whole numbers must match exactly

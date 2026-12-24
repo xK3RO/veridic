@@ -25,6 +25,13 @@ class TestVerdict(unittest.TestCase):
     def test_big_integers_must_match_exactly(self):
         self.assertEqual(verdict("9007199254740993", "9007199254740992"), "WRONG")
 
+    def test_optionals(self):
+        self.assertEqual(verdict("Optional(5)", "5"), "same")
+        self.assertEqual(verdict("Optional(1.5)", "1.5"), "same")
+        self.assertEqual(verdict("nil", "nil"), "same")
+        self.assertEqual(verdict("Optional(5)", "nil"), "WRONG")
+        self.assertEqual(verdict("nil", "0"), "WRONG")
+
     def test_bool_is_not_a_number(self):
         self.assertEqual(verdict("true", "true"), "same")
         self.assertEqual(verdict("true", "false"), "WRONG")
