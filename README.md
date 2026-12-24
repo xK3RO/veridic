@@ -30,6 +30,8 @@ xcrun python3 -m unittest
 
 `sweep.py 0 20` checks seeds 0 to 19 and leaves each program in `build/`, so `compare.py build/seed12.swift` shows seed 12 in full.
 
+If a seed has a WRONG value, `reduce.py build/seed12.swift` shrinks that program. It removes lines and blocks for as long as the same variable stays WRONG, and saves the result as `build/seed12_small.swift`.
+
 ## Earlier work
 
 Debug² ([Who is Debugging the Debuggers?](https://arxiv.org/pdf/2011.13994)) compared optimized and unoptimized runs for C and Rust. Veridic applies that idea to Swift.
