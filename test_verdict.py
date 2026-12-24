@@ -25,6 +25,11 @@ class TestVerdict(unittest.TestCase):
     def test_big_integers_must_match_exactly(self):
         self.assertEqual(verdict("9007199254740993", "9007199254740992"), "WRONG")
 
+    def test_undescribed_is_not_counted_as_wrong(self):
+        self.assertEqual(verdict("5", "0", described=False), "undescribed")
+        self.assertEqual(verdict("0", "0", described=False), "undescribed")
+        self.assertEqual(verdict("5", None, described=False), "missing")
+
     def test_optionals(self):
         self.assertEqual(verdict("Optional(5)", "5"), "same")
         self.assertEqual(verdict("Optional(1.5)", "1.5"), "same")

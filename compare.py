@@ -2,6 +2,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from coverage import find_locations, is_described
 from truth import add_prints, read_truth
 from verdict import verdict
 
@@ -10,6 +11,7 @@ sys.path.append(subprocess.check_output(["lldb", "-P"], text=True).strip())
 import lldb
 
 LEVELS = ["-Onone", "-O"]
+VERDICTS = ["same", "missing", "undescribed", "WRONG"]
 
 
 class CheckError(Exception):
@@ -34,17 +36,32 @@ def compile_swift(source, level):
     return program
 
 
-def collect(variable, name, values):
+def read_locations(debugger, frame):
+    result = lldb.SBCommandReturnObject()
+    command = f"image lookup -v --address {frame.GetPC()}"
+    debugger.GetCommandInterpreter().HandleCommand(command, result)
+    return find_locations(result.GetOutput() or "")
+
+
+def collect(variable, name, location, start, values, undescribed):
+    size = variable.GetByteSize()
     missing = variable.GetError().Fail()
     shown = variable.GetSummary() or variable.GetValue()
     if shown and not missing:
         values[name] = shown
+        if not is_described(location, start, size):
+            undescribed.add(name)
         return
     if missing:
         values[name] = None
     # a struct has no value of its own, so read each field as name.field
     for field in variable:
-        collect(field, f"{name}.{field.GetName()}", values)
+        width = field.GetByteSize()
+        if width:
+            # a field starts at the next multiple of its own size
+            start = -(-start // width) * width
+        collect(field, f"{name}.{field.GetName()}", location, start, values, undescribed)
+        start += width
 
 
 def read_variables(debugger, program, source, line):
@@ -65,12 +82,15 @@ def read_variables(debugger, program, source, line):
         raise CheckError(f"{program} stopped at line {frame.GetLineEntry().GetLine()}, not {line}")
 
     values = {}
+    undescribed = set()
+    locations = read_locations(debugger, frame)
     # arguments yes, locals yes, statics no, only what is in scope yes
     for variable in frame.GetVariables(True, True, False, True):
-        collect(variable, variable.GetName(), values)
+        name = variable.GetName()
+        collect(variable, name, locations.get(name, ""), 0, values, undescribed)
     process.Kill()
     debugger.DeleteTarget(target)
-    return values
+    return values, undescribed
 
 
 def make_debugger():
@@ -86,7 +106,7 @@ def check(debugger, source):
     line = find_stop_line(source)
     programs = {f"plain {level}": compile_swift(source, level) for level in LEVELS}
     # the plain -Onone build tells us which variables exist
-    names = read_variables(debugger, programs["plain -Onone"], source, line)
+    names, _ = read_variables(debugger, programs["plain -Onone"], source, line)
     printed = add_prints(source, line, names)
     programs.update({f"print {level}": compile_swift(printed, level) for level in LEVELS})
 
@@ -99,17 +119,17 @@ def check(debugger, source):
     rows = []
     for build, program in programs.items():
         file = printed if build.startswith("print") else source
-        shown = read_variables(debugger, program, file, find_stop_line(file))
+        shown, undescribed = read_variables(debugger, program, file, find_stop_line(file))
         for name, real in truth.items():
             value = shown.get(name)
-            rows.append((build, name, real, value, verdict(real, value)))
+            rows.append((build, name, real, value, verdict(real, value, name not in undescribed)))
     return rows
 
 
 def print_totals(rows):
     for build in dict.fromkeys(row[0] for row in rows):
         results = [row[4] for row in rows if row[0] == build]
-        counts = [f"{results.count(kind)} {kind}" for kind in ("same", "missing", "WRONG")]
+        counts = [f"{results.count(kind)} {kind}" for kind in VERDICTS]
         print(f"{build:<14}" + ", ".join(counts))
 
 

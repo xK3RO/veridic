@@ -12,6 +12,7 @@ For each program, LLDB stops the four builds at the line marked `// STOP`, and V
 
 - **same**: LLDB shows the real value
 - **missing**: LLDB says it has no value, which is honest
+- **undescribed**: the debug info leaves these bytes out, but LLDB shows 0 for them. This is a known LLDB bug, [llvm/llvm-project#42471](https://github.com/llvm/llvm-project/issues/42471), so it's counted on its own
 - **WRONG**: LLDB shows a different value
 
 A WRONG is a lead, not a confirmed bug. Each one needs a check by hand and a search for existing reports.
