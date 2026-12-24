@@ -1,7 +1,30 @@
+def is_whole_number(text):
+    try:
+        int(text)
+        return True
+    except ValueError:
+        return False
+
+
+def same_value(real, shown):
+    if real == shown:
+        return True
+    # whole numbers must match exactly
+    if is_whole_number(real):
+        return False
+    # Swift prints 30.0 where LLDB shows 30, so compare decimals as numbers
+    try:
+        a, b = float(real), float(shown)
+    except ValueError:
+        return False
+    both_nan = a != a and b != b
+    return a == b or both_nan
+
+
 def verdict(real, shown):
     # None means the debugger admitted it has no value
     if shown is None:
         return "missing"
-    if shown == real:
+    if same_value(real, shown):
         return "same"
     return "WRONG"
