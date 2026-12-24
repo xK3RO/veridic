@@ -28,7 +28,9 @@ def compile_swift(source, level):
     Path("build").mkdir(exist_ok=True)
     program = Path("build") / (source.stem + level)
     command = ["swiftc", "-g", level, "-suppress-warnings", str(source), "-o", str(program)]
-    subprocess.run(command, check=True)
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise CheckError(f"{source} did not compile:\n{result.stderr}")
     return program
 
 
