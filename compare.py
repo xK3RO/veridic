@@ -34,6 +34,19 @@ def compile_swift(source, level):
     return program
 
 
+def collect(variable, name, values):
+    missing = variable.GetError().Fail()
+    shown = variable.GetSummary() or variable.GetValue()
+    if shown and not missing:
+        values[name] = shown
+        return
+    if missing:
+        values[name] = None
+    # a struct has no value of its own, so read each field as name.field
+    for field in variable:
+        collect(field, f"{name}.{field.GetName()}", values)
+
+
 def read_variables(debugger, program, source, line):
     target = debugger.CreateTarget(str(program))
     breakpoint = target.BreakpointCreateByLocation(source.name, line)
@@ -54,10 +67,7 @@ def read_variables(debugger, program, source, line):
     values = {}
     # arguments yes, locals yes, statics no, only what is in scope yes
     for variable in frame.GetVariables(True, True, False, True):
-        if variable.GetError().Fail():
-            values[variable.GetName()] = None
-        else:
-            values[variable.GetName()] = variable.GetSummary() or variable.GetValue()
+        collect(variable, variable.GetName(), values)
     process.Kill()
     debugger.DeleteTarget(target)
     return values
