@@ -15,7 +15,7 @@ class TestGenerate(unittest.TestCase):
             self.assertEqual(generate(seed).count("// STOP"), 1)
 
     def test_extras_show_up_in_some_programs(self):
-        marks = {"structs": "= Point("}
+        marks = {"structs": "= Point(", "optionals": "? nil :"}
         self.assertEqual(set(marks), set(EXTRAS))
         for extra, mark in marks.items():
             programs = [generate(seed, [extra]) for seed in range(20)]

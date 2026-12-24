@@ -16,6 +16,7 @@ HEADER = """@inline(never) func checkpoint(_ value: Int) {
 # extra kinds of statement, off by default so that old seeds keep giving the same program
 EXTRAS = {
     "structs": "struct Point {\n    var x: Int\n    var y: Int\n}\n\n",
+    "optionals": "",
 }
 
 
@@ -68,6 +69,13 @@ def generate(seed, extras=()):
             body.append(f"var p{i} = Point(x: {value}, y: {int_expression(rng, ints)})")
             ints += [f"p{i}.x", f"p{i}.y"]
             changeable += [f"p{i}.x", f"p{i}.y"]
+        elif kind == "optionals":
+            test = bool_expression(rng, ints)
+            if rng.random() < 0.5:
+                body.append(f"let o{i}: Int? = {test} ? nil : {value}")
+                ints.append(f"(o{i} ?? {rng.randint(1, 9)})")
+            else:
+                body.append(f"let o{i}: Double? = {test} ? nil : Double({rng.choice(ints)}) / 3")
         elif kind == "change":
             body.append(f"{rng.choice(changeable)} = {value}")
         elif kind == "if":
