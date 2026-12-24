@@ -12,11 +12,15 @@ import lldb
 LEVELS = ["-Onone", "-O"]
 
 
+class CheckError(Exception):
+    pass
+
+
 def find_stop_line(source):
     lines = source.read_text().splitlines()
     marked = [n for n, line in enumerate(lines, 1) if "// STOP" in line]
     if len(marked) != 1:
-        sys.exit(f"{source} needs exactly one // STOP line, found {len(marked)}")
+        raise CheckError(f"{source} needs exactly one // STOP line, found {len(marked)}")
     return marked[0]
 
 
@@ -32,18 +36,18 @@ def read_variables(debugger, program, source, line):
     target = debugger.CreateTarget(str(program))
     breakpoint = target.BreakpointCreateByLocation(source.name, line)
     if breakpoint.GetNumLocations() == 0:
-        sys.exit(f"LLDB found no code for line {line} in {program}")
+        raise CheckError(f"LLDB found no code for line {line} in {program}")
 
     process = target.LaunchSimple(None, None, str(Path.cwd()))
     if not process or process.GetState() != lldb.eStateStopped:
-        sys.exit(f"{program} did not stop at line {line}")
+        raise CheckError(f"{program} did not stop at line {line}")
 
     thread = next((t for t in process if t.GetStopReason() == lldb.eStopReasonBreakpoint), None)
     if thread is None:
-        sys.exit(f"{program} stopped, but not at the breakpoint")
+        raise CheckError(f"{program} stopped, but not at the breakpoint")
     frame = thread.GetFrameAtIndex(0)
     if frame.GetLineEntry().GetLine() != line:
-        sys.exit(f"{program} stopped at line {frame.GetLineEntry().GetLine()}, not {line}")
+        raise CheckError(f"{program} stopped at line {frame.GetLineEntry().GetLine()}, not {line}")
 
     values = {}
     # arguments yes, locals yes, statics no, only what is in scope yes
@@ -53,47 +57,65 @@ def read_variables(debugger, program, source, line):
         else:
             values[variable.GetName()] = variable.GetSummary() or variable.GetValue()
     process.Kill()
+    debugger.DeleteTarget(target)
     return values
 
 
-def main():
-    if len(sys.argv) != 2:
-        sys.exit("usage: compare.py program.swift")
-    source = Path(sys.argv[1])
-    line = find_stop_line(source)
-
+def make_debugger():
     debugger = lldb.SBDebugger.Create()
     debugger.SetAsync(False)
-    print(debugger.GetVersionString())
+    return debugger
 
-    # the plain -Onone build tells us which variables exist
+
+def check(debugger, source):
+    # returns a list of (build, variable, real, shown, verdict)
+    line = find_stop_line(source)
     programs = {f"plain {level}": compile_swift(source, level) for level in LEVELS}
+    # the plain -Onone build tells us which variables exist
     names = read_variables(debugger, programs["plain -Onone"], source, line)
     printed = add_prints(source, line, names)
     programs.update({f"print {level}": compile_swift(printed, level) for level in LEVELS})
 
     truth = read_truth(programs["print -Onone"])
     if read_truth(programs["print -O"]) != truth:
-        sys.exit("The two builds print different values, so the compiler is suspect, not LLDB")
+        raise CheckError("The two builds print different values, so the compiler is suspect, not LLDB")
     if set(truth) != set(names):
-        sys.exit(f"No printed value for: {', '.join(set(names) - set(truth))}")
+        raise CheckError(f"No printed value for: {', '.join(set(names) - set(truth))}")
 
-    print(f"\n{source} line {line}")
-    print(f"{'build':<14}{'variable':<12}{'real':<12}{'LLDB':<12}verdict")
-    totals = []
+    rows = []
     for build, program in programs.items():
         file = printed if build.startswith("print") else source
         shown = read_variables(debugger, program, file, find_stop_line(file))
-        counts = {"same": 0, "missing": 0, "WRONG": 0}
         for name, real in truth.items():
-            result = verdict(real, shown.get(name))
-            counts[result] += 1
-            print(f"{build:<14}{name:<12}{real:<12}{str(shown.get(name)):<12}{result}")
-        totals.append((build, counts))
+            value = shown.get(name)
+            rows.append((build, name, real, value, verdict(real, value)))
+    return rows
 
+
+def print_totals(rows):
+    for build in dict.fromkeys(row[0] for row in rows):
+        results = [row[4] for row in rows if row[0] == build]
+        counts = [f"{results.count(kind)} {kind}" for kind in ("same", "missing", "WRONG")]
+        print(f"{build:<14}" + ", ".join(counts))
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit("usage: compare.py program.swift")
+    source = Path(sys.argv[1])
+    debugger = make_debugger()
+    print(debugger.GetVersionString())
+    try:
+        rows = check(debugger, source)
+    except CheckError as error:
+        sys.exit(str(error))
+
+    print(f"\n{source} line {find_stop_line(source)}")
+    print(f"{'build':<14}{'variable':<12}{'real':<24}{'LLDB':<24}verdict")
+    for build, name, real, value, result in rows:
+        print(f"{build:<14}{name:<12}{real:<24}{str(value):<24}{result}")
     print()
-    for build, counts in totals:
-        print(f"{build:<14}" + ", ".join(f"{n} {result}" for result, n in counts.items()))
+    print_totals(rows)
 
 
 if __name__ == "__main__":
