@@ -16,7 +16,7 @@ For each program, LLDB stops the four builds at the line marked `// STOP`, and V
 
 A WRONG is a lead, not a confirmed bug. Each one needs a check by hand and a search for existing reports.
 
-It handles `Int`, `Bool` and `Double` variables so far.
+It handles `Int`, `Bool` and `Double` variables, structs made of them, optionals and simple enums. Each struct field is checked separately, as `p.x`.
 
 ## Run it
 
@@ -29,6 +29,14 @@ xcrun python3 -m unittest
 ```
 
 `sweep.py 0 20` checks seeds 0 to 19 and leaves each program in `build/`, so `compare.py build/seed12.swift` shows seed 12 in full.
+
+Structs, optionals and enums are off by default, so old seeds keep giving the same program. Add the ones you want:
+
+```
+xcrun python3 sweep.py 0 20 structs optionals enums
+```
+
+These programs are saved with longer names, such as `build/seed12_structs_optionals_enums.swift`.
 
 If a seed has a WRONG value, `reduce.py build/seed12.swift` shrinks that program. It removes lines and blocks for as long as the same variable stays WRONG, and saves the result as `build/seed12_small.swift`.
 
