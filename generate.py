@@ -1,18 +1,15 @@
 import random
 import sys
 
-HEADER = """@inline(never)
-func checkpoint(_ value: Int) {
+HEADER = """@inline(never) func checkpoint(_ value: Int) {
     print("checkpoint", value)
 }
 
-@inline(never)
-func mix(_ x: Int, _ y: Int) -> Int {
+@inline(never) func mix(_ x: Int, _ y: Int) -> Int {
     return (x &* 31) ^ (y &+ 7)
 }
 
-@inline(never)
-func work(_ a: Int, _ b: Int) -> Int {
+@inline(never) func work(_ a: Int, _ b: Int) -> Int {
 """
 
 
