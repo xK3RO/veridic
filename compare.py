@@ -76,6 +76,8 @@ def read_variables(debugger, program, source, line):
 def make_debugger():
     debugger = lldb.SBDebugger.Create()
     debugger.SetAsync(False)
+    # otherwise every -O program prints a warning
+    debugger.HandleCommand("settings set target.process.optimization-warnings false")
     return debugger
 
 
