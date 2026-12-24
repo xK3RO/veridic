@@ -2,6 +2,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from truth import add_prints, read_truth
 from verdict import verdict
 
 # LLDB says where its own Python module lives
@@ -65,19 +66,34 @@ def main():
     debugger.SetAsync(False)
     print(debugger.GetVersionString())
 
-    real, shown = [
-        read_variables(debugger, compile_swift(source, level), source, line)
-        for level in LEVELS
-    ]
+    # the plain -Onone build tells us which variables exist
+    programs = {f"plain {level}": compile_swift(source, level) for level in LEVELS}
+    names = read_variables(debugger, programs["plain -Onone"], source, line)
+    printed = add_prints(source, line, names)
+    programs.update({f"print {level}": compile_swift(printed, level) for level in LEVELS})
+
+    truth = read_truth(programs["print -Onone"])
+    if read_truth(programs["print -O"]) != truth:
+        sys.exit("The two builds print different values, so the compiler is suspect, not LLDB")
+    if set(truth) != set(names):
+        sys.exit(f"No printed value for: {', '.join(set(names) - set(truth))}")
 
     print(f"\n{source} line {line}")
-    print(f"{'variable':<12}{'-Onone':<12}{'-O':<12}verdict")
-    counts = {"same": 0, "missing": 0, "WRONG": 0}
-    for name, value in real.items():
-        result = verdict(value, shown.get(name))
-        counts[result] += 1
-        print(f"{name:<12}{str(value):<12}{str(shown.get(name)):<12}{result}")
-    print("\n" + ", ".join(f"{count} {result}" for result, count in counts.items()))
+    print(f"{'build':<14}{'variable':<12}{'real':<12}{'LLDB':<12}verdict")
+    totals = []
+    for build, program in programs.items():
+        file = printed if build.startswith("print") else source
+        shown = read_variables(debugger, program, file, find_stop_line(file))
+        counts = {"same": 0, "missing": 0, "WRONG": 0}
+        for name, real in truth.items():
+            result = verdict(real, shown.get(name))
+            counts[result] += 1
+            print(f"{build:<14}{name:<12}{real:<12}{str(shown.get(name)):<12}{result}")
+        totals.append((build, counts))
+
+    print()
+    for build, counts in totals:
+        print(f"{build:<14}" + ", ".join(f"{n} {result}" for result, n in counts.items()))
 
 
 if __name__ == "__main__":
