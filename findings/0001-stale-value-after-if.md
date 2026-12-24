@@ -44,3 +44,7 @@ So the old value looks valid after the `if`. Whether Swift should add a record a
 ## How it was found
 
 `sweep.py` flagged seed 12, and `reduce.py` cut it from 26 lines to 12.
+
+## Also seen with
+
+Enums. In `sweep.py 37 1 enums`, `c5` is changed from `green` to `red` inside an `if`, and LLDB still shows `green`. The debug info has the same gap where the paths join.
