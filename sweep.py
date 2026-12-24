@@ -2,12 +2,13 @@ import sys
 from pathlib import Path
 
 from compare import CheckError, check, make_debugger, print_totals
-from generate import generate
+from generate import EXTRAS, generate
 
 
 def main():
-    if len(sys.argv) != 3:
-        sys.exit("usage: sweep.py first_seed how_many")
+    extras = sys.argv[3:]
+    if len(sys.argv) < 3 or not set(extras) <= set(EXTRAS):
+        sys.exit(f"usage: sweep.py first_seed how_many [{' '.join(EXTRAS)}]")
     first, count = int(sys.argv[1]), int(sys.argv[2])
     debugger = make_debugger()
     print(debugger.GetVersionString())
@@ -16,8 +17,8 @@ def main():
     all_rows = []
     skipped = 0
     for seed in range(first, first + count):
-        source = Path("build") / f"seed{seed}.swift"
-        source.write_text(generate(seed))
+        source = Path("build") / ("_".join([f"seed{seed}", *extras]) + ".swift")
+        source.write_text(generate(seed, extras))
         try:
             rows = check(debugger, source)
         except CheckError as error:

@@ -1,6 +1,6 @@
 import unittest
 
-from generate import generate
+from generate import EXTRAS, generate
 
 
 class TestGenerate(unittest.TestCase):
@@ -13,6 +13,17 @@ class TestGenerate(unittest.TestCase):
     def test_every_program_has_one_stop_line(self):
         for seed in range(100):
             self.assertEqual(generate(seed).count("// STOP"), 1)
+
+    def test_extras_show_up_in_some_programs(self):
+        marks = {"structs": "= Point("}
+        self.assertEqual(set(marks), set(EXTRAS))
+        for extra, mark in marks.items():
+            programs = [generate(seed, [extra]) for seed in range(20)]
+            self.assertTrue(any(mark in program for program in programs), extra)
+
+    def test_extras_are_off_by_default(self):
+        for seed in range(100):
+            self.assertNotIn("Point", generate(seed))
 
 
 if __name__ == "__main__":

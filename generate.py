@@ -13,6 +13,12 @@ HEADER = """@inline(never) func checkpoint(_ value: Int) {
 """
 
 
+# extra kinds of statement, off by default so that old seeds keep giving the same program
+EXTRAS = {
+    "structs": "struct Point {\n    var x: Int\n    var y: Int\n}\n\n",
+}
+
+
 def int_expression(rng, ints):
     x, y = rng.choice(ints), rng.choice(ints)
     n = rng.randint(1, 20)
@@ -33,7 +39,7 @@ def bool_expression(rng, ints):
     return f"{x} {rng.choice(['<', '>', '==', '!='])} {y}"
 
 
-def generate(seed):
+def generate(seed, extras=()):
     rng = random.Random(seed)
     ints = ["a", "b"]
     changeable = []
@@ -41,6 +47,7 @@ def generate(seed):
 
     for i in range(rng.randint(5, 10)):
         kinds = ["let", "var", "bool", "double"]
+        kinds += list(extras) * 2
         if changeable:
             kinds += ["change", "if", "loop"] * 2
         kind = rng.choice(kinds)
@@ -57,6 +64,10 @@ def generate(seed):
             body.append(f"let t{i} = {bool_expression(rng, ints)}")
         elif kind == "double":
             body.append(f"let d{i} = Double({rng.choice(ints)}) / {rng.randint(2, 9)}")
+        elif kind == "structs":
+            body.append(f"var p{i} = Point(x: {value}, y: {int_expression(rng, ints)})")
+            ints += [f"p{i}.x", f"p{i}.y"]
+            changeable += [f"p{i}.x", f"p{i}.y"]
         elif kind == "change":
             body.append(f"{rng.choice(changeable)} = {value}")
         elif kind == "if":
@@ -75,8 +86,9 @@ def generate(seed):
     # the argument count is only known when it runs, so the inputs can't be computed early
     call = f"work(CommandLine.arguments.count &+ {rng.randint(0, 50)}, {rng.randint(1, 50)})"
     lines = [f"    {line}" for line in body]
-    return HEADER + "\n".join(lines) + f"\n}}\n\nprint(\"result\", {call})\n"
+    types = "".join(EXTRAS[extra] for extra in extras)
+    return types + HEADER + "\n".join(lines) + f"\n}}\n\nprint(\"result\", {call})\n"
 
 
 if __name__ == "__main__":
-    print(generate(int(sys.argv[1])), end="")
+    print(generate(int(sys.argv[1]), sys.argv[2:]), end="")
