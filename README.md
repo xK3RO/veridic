@@ -6,13 +6,15 @@ When a compiler optimizes a program, it leaves notes so the debugger can still f
 
 ## What works today
 
-One small Swift program is compiled with `-Onone` and `-O`. LLDB stops both at the line marked `// STOP`, and Veridic compares every variable.
+Veridic builds one small Swift program with `-Onone` and `-O`. It also makes a copy that prints its own variables, because printing a value can change how the compiler optimizes it. The printed values are the real ones.
 
-- **same**: both builds show the same value
-- **missing**: the debugger says it has no value, which is honest
-- **WRONG**: the debugger shows a different value
+LLDB stops each of the four builds at the line marked `// STOP`, and Veridic checks every variable:
 
-The `-Onone` value is treated as the real one for now.
+- **same**: LLDB shows the real value
+- **missing**: LLDB says it has no value, which is honest
+- **WRONG**: LLDB shows a different value
+
+It handles `Int`, `Bool` and `Double` variables so far.
 
 ## Run it
 
