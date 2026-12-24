@@ -6,13 +6,15 @@ When a compiler optimizes a program, it leaves notes so the debugger can still f
 
 ## What works today
 
-Veridic builds one small Swift program with `-Onone` and `-O`. It also makes a copy that prints its own variables, because printing a value can change how the compiler optimizes it. The printed values are the real ones.
+Veridic makes small random Swift programs from a seed, so any run can be repeated. It builds each one with `-Onone` and `-O`. It also makes a copy that prints its own variables, because printing a value can change how the compiler optimizes it. The printed values are the real ones.
 
-LLDB stops each of the four builds at the line marked `// STOP`, and Veridic checks every variable:
+For each program, LLDB stops the four builds at the line marked `// STOP`, and Veridic checks every variable:
 
 - **same**: LLDB shows the real value
 - **missing**: LLDB says it has no value, which is honest
 - **WRONG**: LLDB shows a different value
+
+A WRONG is a lead, not a confirmed bug. Each one needs a check by hand and a search for existing reports.
 
 It handles `Int`, `Bool` and `Double` variables so far.
 
@@ -21,9 +23,12 @@ It handles `Int`, `Bool` and `Double` variables so far.
 Needs a Mac with Xcode or its command line tools.
 
 ```
+xcrun python3 sweep.py 0 20
 xcrun python3 compare.py programs/first.swift
 xcrun python3 -m unittest
 ```
+
+`sweep.py 0 20` checks seeds 0 to 19 and leaves each program in `build/`, so `compare.py build/seed12.swift` shows seed 12 in full.
 
 ## Earlier work
 
