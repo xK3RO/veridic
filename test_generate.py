@@ -15,7 +15,7 @@ class TestGenerate(unittest.TestCase):
             self.assertEqual(generate(seed).count("// STOP"), 1)
 
     def test_extras_show_up_in_some_programs(self):
-        marks = {"structs": "= Point(", "optionals": "? nil :"}
+        marks = {"structs": "= Point(", "optionals": "? nil :", "enums": "? Color."}
         self.assertEqual(set(marks), set(EXTRAS))
         for extra, mark in marks.items():
             programs = [generate(seed, [extra]) for seed in range(20)]
@@ -23,7 +23,8 @@ class TestGenerate(unittest.TestCase):
 
     def test_extras_are_off_by_default(self):
         for seed in range(100):
-            self.assertNotIn("Point", generate(seed))
+            for word in ("Point", "Color", "nil"):
+                self.assertNotIn(word, generate(seed))
 
 
 if __name__ == "__main__":

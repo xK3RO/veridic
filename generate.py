@@ -17,6 +17,7 @@ HEADER = """@inline(never) func checkpoint(_ value: Int) {
 EXTRAS = {
     "structs": "struct Point {\n    var x: Int\n    var y: Int\n}\n\n",
     "optionals": "",
+    "enums": "enum Color {\n    case red, green, blue\n}\n\n",
 }
 
 
@@ -38,6 +39,10 @@ def int_expression(rng, ints):
 def bool_expression(rng, ints):
     x, y = rng.choice(ints), rng.choice(ints)
     return f"{x} {rng.choice(['<', '>', '==', '!='])} {y}"
+
+
+def color(rng):
+    return "Color." + rng.choice(["red", "green", "blue"])
 
 
 def generate(seed, extras=()):
@@ -76,6 +81,12 @@ def generate(seed, extras=()):
                 ints.append(f"(o{i} ?? {rng.randint(1, 9)})")
             else:
                 body.append(f"let o{i}: Double? = {test} ? nil : Double({rng.choice(ints)}) / 3")
+        elif kind == "enums":
+            body.append(f"var c{i} = {bool_expression(rng, ints)} ? {color(rng)} : {color(rng)}")
+            body.append(f"if {bool_expression(rng, ints)} {{")
+            body.append(f"    c{i} = {color(rng)}")
+            body.append("}")
+            ints.append(f"(c{i} == {color(rng)} ? {rng.randint(1, 9)} : {rng.choice(ints)})")
         elif kind == "change":
             body.append(f"{rng.choice(changeable)} = {value}")
         elif kind == "if":
