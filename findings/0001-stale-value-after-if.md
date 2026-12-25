@@ -1,6 +1,6 @@
 # LLDB shows the old value of a variable changed inside an `if`
 
-Status: not reported to Swift yet. A similar LLVM bug is open: [llvm/llvm-project#210660](https://github.com/llvm/llvm-project/issues/210660).
+Status: reported as [swiftlang/swift#95829](https://github.com/swiftlang/swift/issues/95829), not confirmed by Swift developers yet. A similar LLVM bug is open: [llvm/llvm-project#210660](https://github.com/llvm/llvm-project/issues/210660).
 
 ## Example
 
@@ -28,7 +28,7 @@ lldb -b -o 'b s12.swift:9' -o run -o 'frame variable' s12
 
 `v5` is really -41. LLDB shows -3, its value before the `if`. With `-Onone` LLDB shows -41.
 
-Tested with Apple Swift 6.4 (swiftlang-6.4.0.34.1) and lldb-2103.0.34.103 on macOS, Apple Silicon.
+Tested with Apple Swift 6.4 (swiftlang-6.4.0.34.1) and lldb-2103.0.34.103 on macOS, Apple Silicon. Swift 6.4.4 on Ubuntu 24.04, x86_64, shows the same wrong value.
 
 ## Likely cause
 
