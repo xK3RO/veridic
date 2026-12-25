@@ -39,7 +39,7 @@ xcrun python3 sweep.py 0 20 structs optionals enums
 
 These programs are saved with longer names, such as `build/seed12_structs_optionals_enums.swift`.
 
-If a seed has a WRONG value, `reduce.py build/seed12.swift` shrinks that program. It removes lines and blocks for as long as the same variable stays WRONG, and saves the result as `build/seed12_small.swift`.
+If a seed has a WRONG value, `reduce.py build/seed12.swift` shrinks that program. It removes lines and blocks for as long as the same variable stays WRONG, and saves the result as `build/seed12_small.swift`. If the program has several WRONG values, add the name of the one to keep, such as `reduce.py build/seed12.swift v5`.
 
 ## Earlier work
 

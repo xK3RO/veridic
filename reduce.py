@@ -24,15 +24,17 @@ def delete_tries(name):
 
 
 def main():
-    if len(sys.argv) != 2:
-        sys.exit("usage: reduce.py program.swift")
+    if len(sys.argv) not in (2, 3):
+        sys.exit("usage: reduce.py program.swift [variable]")
     source = Path(sys.argv[1])
     debugger = make_debugger()
     print(debugger.GetVersionString())
 
     wrong = wrong_values(debugger, source)
+    if len(sys.argv) == 3:
+        wrong = {target: row for target, row in wrong.items() if target[1] == sys.argv[2]}
     if not wrong:
-        sys.exit(f"{source} has no WRONG value, so there is nothing to shrink")
+        sys.exit(f"{source} has no such WRONG value, so there is nothing to shrink")
     target = next(iter(wrong))
     print(f"shrinking while {target[0]} {target[1]} stays WRONG, this takes a few minutes")
 
