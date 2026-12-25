@@ -29,13 +29,22 @@ It handles `Int`, `Bool` and `Double` variables, structs made of them, optionals
 
 ## Run it
 
-Needs a Mac with Xcode or its command line tools.
+On a Mac, you need Xcode or its command line tools.
 
 ```
 xcrun python3 sweep.py 0 20
 xcrun python3 compare.py programs/first.swift
 xcrun python3 -m unittest
 ```
+
+On Linux, or to try the Linux version of Swift, use Docker. LLDB needs `--privileged` to run programs inside a container:
+
+```
+docker build -t veridic .
+docker run --rm --privileged -v "$PWD":/veridic veridic python3 sweep.py 0 20
+```
+
+Results can differ between a Mac and Linux, so say which one a finding came from.
 
 `sweep.py 0 20` checks seeds 0 to 19 and leaves each program in `build/`, so `compare.py build/seed12.swift` shows seed 12 in full.
 
