@@ -15,6 +15,14 @@ For each program, LLDB stops the four builds at the line marked `// STOP`, and V
 - **undescribed**: the debug info leaves these bytes out, but LLDB shows 0 for them. This is a known LLDB bug, [llvm/llvm-project#42471](https://github.com/llvm/llvm-project/issues/42471), so it's counted on its own
 - **WRONG**: LLDB shows a different value
 
+Each WRONG also says whether LLDB shows an old value of that variable. Veridic makes one more copy that prints a variable every time it changes, so it can tell which change the debugger missed:
+
+- **if**: a change inside an `if`, like [finding 0001](findings/0001-stale-value-after-if.md)
+- **loop**: a change inside a loop, like [finding 0002](findings/0002-stale-value-after-unused-loop.md)
+- **line**: a change outside both, like [finding 0003](findings/0003-stale-field-after-call.md)
+
+This only sorts the results. Two values with the same label can still have different causes.
+
 A WRONG is a lead, not a confirmed bug. Each one needs a check by hand and a search for existing reports.
 
 It handles `Int`, `Bool` and `Double` variables, structs made of them, optionals and simple enums. Each struct field is checked separately, as `p.x`.

@@ -12,12 +12,16 @@ def add_prints(source, line, names):
     return copy
 
 
-def read_truth(program):
+def read_lines(program, mark, count):
+    # run the program and split every line that starts with this mark into count parts
     output = subprocess.check_output([str(program.resolve())], text=True)
+    found = [line for line in output.splitlines() if line.startswith(mark + " ")]
+    return [line.split(" ", count)[1:] for line in found]
+
+
+def read_truth(program):
     values = {}
-    for line in output.splitlines():
-        if line.startswith("TRUTH "):
-            _, name, value = line.split(" ", 2)
-            # keep the first visit, because LLDB stops at the first one too
-            values.setdefault(name, value)
+    for name, value in read_lines(program, "TRUTH", 2):
+        # keep the first visit, because LLDB stops at the first one too
+        values.setdefault(name, value)
     return values

@@ -3,8 +3,9 @@ import sys
 from pathlib import Path
 
 from coverage import find_locations, is_described
+from history import add_history, missed_change, read_history
 from truth import add_prints, read_truth
-from verdict import verdict
+from verdict import same_value, verdict
 
 # LLDB says where its own Python module lives
 sys.path.append(subprocess.check_output(["lldb", "-P"], text=True).strip())
@@ -126,6 +127,22 @@ def check(debugger, source):
     return rows
 
 
+def explain_wrong(source, rows):
+    # one line of text for every WRONG row, saying whether LLDB shows an old value
+    wrong = [row for row in rows if row[4] == "WRONG"]
+    if not wrong:
+        return []
+    names = {row[1] for row in rows}
+    copy = add_history(source, find_stop_line(source), sorted(names))
+    history = read_history(compile_swift(copy, "-Onone"))
+    notes = []
+    for build, name, real, value, _ in wrong:
+        place = missed_change(history.get(name, []), value, same_value)
+        note = f"old value, missed a change in: {place}" if place else "not an old value"
+        notes.append(f"{build} {name}: real {real}, LLDB {value} ({note})")
+    return notes
+
+
 def print_totals(rows):
     for build in dict.fromkeys(row[0] for row in rows):
         results = [row[4] for row in rows if row[0] == build]
@@ -149,6 +166,8 @@ def main():
     for build, name, real, value, result in rows:
         print(f"{build:<14}{name:<12}{real:<24}{str(value):<24}{result}")
     print()
+    for note in explain_wrong(source, rows):
+        print(note)
     print_totals(rows)
 
 
