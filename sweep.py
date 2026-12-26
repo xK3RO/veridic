@@ -21,7 +21,7 @@ def main():
         source.write_text(generate(seed, extras))
         try:
             rows = check(debugger, source)
-            notes = explain_wrong(source, rows)
+            notes = explain_wrong(debugger, source, rows)
         except CheckError as error:
             skipped += 1
             print(f"seed {seed}: skipped, {error}")

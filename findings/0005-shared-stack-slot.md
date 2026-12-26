@@ -48,7 +48,7 @@ movsd   %xmm0, (%rsp)       # d is saved over it
 #DEBUG_VALUE: work:d <- [$rsp+0]
 ```
 
-With `-mllvm -no-stack-slot-sharing`, every saved value gets its own place, and `s` is 36 again.
+With the option `-mllvm -no-stack-slot-sharing`, every saved value gets its own place, and `s` is 36 again.
 
 ## In Swift
 
@@ -56,3 +56,5 @@ Veridic's programs run into this in the copy that prints its variables, because 
 
 - `sweep.py 43 1 sizes`: `s2` is 36 and LLDB shows 0, the lowest byte of the Double 9.0
 - `sweep.py 66 1 enums`: `c2` is `blue` and LLDB shows `green`, from the lowest byte of the Double 0.666…
+
+`compare.py` and `sweep.py` now build a program again with that option when a wrong value isn't an old one, and add the label "shared stack slot" if the wrong value goes away. It does for all seven seeds tried on Linux: 15, 37, 76, 94 and 98, and the two above.

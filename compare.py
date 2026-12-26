@@ -4,7 +4,7 @@ from pathlib import Path
 
 from coverage import find_locations, known_problem
 from history import add_history, missed_change, read_history
-from truth import add_prints, read_truth
+from truth import add_prints, printed_copy, read_truth
 from verdict import same_value, verdict
 
 # LLDB says where its own Python module lives
@@ -12,6 +12,8 @@ sys.path.append(subprocess.check_output(["lldb", "-P"], text=True).strip())
 import lldb
 
 LEVELS = ["-Onone", "-O"]
+# stops LLVM from saving two variables in the same place on the stack
+OWN_SLOTS = ["-Xllvm", "-no-stack-slot-sharing"]
 VERDICTS = ["same", "missing", "undescribed", "comparison", "WRONG"]
 
 
@@ -27,10 +29,10 @@ def find_stop_line(source):
     return marked[0]
 
 
-def compile_swift(source, level):
+def compile_swift(source, level, options=()):
     Path("build").mkdir(exist_ok=True)
-    program = Path("build") / (source.stem + level)
-    command = ["swiftc", "-g", level, "-suppress-warnings", str(source), "-o", str(program)]
+    program = Path("build") / (source.stem + level + "".join(options))
+    command = ["swiftc", "-g", level, *options, "-suppress-warnings", str(source), "-o", str(program)]
     result = subprocess.run(command, capture_output=True, text=True)
     if result.returncode != 0:
         raise CheckError(f"{source} did not compile:\n{result.stderr}")
@@ -126,7 +128,18 @@ def check(debugger, source):
     return rows
 
 
-def explain_wrong(source, rows):
+def shares_slot(debugger, source, build, name, value):
+    # True if LLDB stops showing the wrong value once every variable has its own stack slot
+    file = printed_copy(source) if build.startswith("print") else source
+    try:
+        program = compile_swift(file, build.split()[1], OWN_SLOTS)
+        shown, _ = read_variables(debugger, program, file, find_stop_line(file))
+    except CheckError:
+        return False
+    return name in shown and shown[name] != value
+
+
+def explain_wrong(debugger, source, rows):
     # one line of text for every WRONG row, saying whether LLDB shows an old value
     wrong = [row for row in rows if row[4] == "WRONG"]
     if not wrong:
@@ -137,7 +150,12 @@ def explain_wrong(source, rows):
     notes = []
     for build, name, real, value, _ in wrong:
         place = missed_change(history.get(name, []), value, same_value)
-        note = f"old value, missed a change in: {place}" if place else "not an old value"
+        if place:
+            note = f"old value, missed a change in: {place}"
+        elif shares_slot(debugger, source, build, name, value):
+            note = "shared stack slot"
+        else:
+            note = "not an old value"
         notes.append(f"{build} {name}: real {real}, LLDB {value} ({note})")
     return notes
 
@@ -165,7 +183,7 @@ def main():
     for build, name, real, value, result in rows:
         print(f"{build:<14}{name:<12}{real:<24}{str(value):<24}{result}")
     print()
-    for note in explain_wrong(source, rows):
+    for note in explain_wrong(debugger, source, rows):
         print(note)
     print_totals(rows)
 

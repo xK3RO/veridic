@@ -2,12 +2,16 @@ import subprocess
 from pathlib import Path
 
 
+def printed_copy(source):
+    return Path("build") / f"{source.stem}_printed.swift"
+
+
 def add_prints(source, line, names):
     # same program, plus one line above // STOP that prints every variable
     lines = source.read_text().splitlines()
     prints = "; ".join(f'print("TRUTH", "{name}", {name})' for name in names)
     lines.insert(line - 1, prints)
-    copy = Path("build") / f"{source.stem}_printed.swift"
+    copy = printed_copy(source)
     copy.write_text("\n".join(lines) + "\n")
     return copy
 
