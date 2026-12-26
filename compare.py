@@ -2,7 +2,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from coverage import find_locations, is_described
+from coverage import find_locations, known_problem
 from history import add_history, missed_change, read_history
 from truth import add_prints, read_truth
 from verdict import same_value, verdict
@@ -12,7 +12,7 @@ sys.path.append(subprocess.check_output(["lldb", "-P"], text=True).strip())
 import lldb
 
 LEVELS = ["-Onone", "-O"]
-VERDICTS = ["same", "missing", "undescribed", "WRONG"]
+VERDICTS = ["same", "missing", "undescribed", "comparison", "WRONG"]
 
 
 class CheckError(Exception):
@@ -44,14 +44,13 @@ def read_locations(debugger, frame):
     return find_locations(result.GetOutput() or "")
 
 
-def collect(variable, name, location, start, values, undescribed):
+def collect(variable, name, location, start, values, known):
     size = variable.GetByteSize()
     missing = variable.GetError().Fail()
     shown = variable.GetSummary() or variable.GetValue()
     if shown and not missing:
         values[name] = shown
-        if not is_described(location, start, size):
-            undescribed.add(name)
+        known[name] = known_problem(location, start, size)
         return
     if missing:
         values[name] = None
@@ -61,7 +60,7 @@ def collect(variable, name, location, start, values, undescribed):
         if width:
             # a field starts at the next multiple of its own size
             start = -(-start // width) * width
-        collect(field, f"{name}.{field.GetName()}", location, start, values, undescribed)
+        collect(field, f"{name}.{field.GetName()}", location, start, values, known)
         start += width
 
 
@@ -83,15 +82,15 @@ def read_variables(debugger, program, source, line):
         raise CheckError(f"{program} stopped at line {frame.GetLineEntry().GetLine()}, not {line}")
 
     values = {}
-    undescribed = set()
+    known = {}
     locations = read_locations(debugger, frame)
     # arguments yes, locals yes, statics no, only what is in scope yes
     for variable in frame.GetVariables(True, True, False, True):
         name = variable.GetName()
-        collect(variable, name, locations.get(name, ""), 0, values, undescribed)
+        collect(variable, name, locations.get(name, ""), 0, values, known)
     process.Kill()
     debugger.DeleteTarget(target)
-    return values, undescribed
+    return values, known
 
 
 def make_debugger():
@@ -120,10 +119,10 @@ def check(debugger, source):
     rows = []
     for build, program in programs.items():
         file = printed if build.startswith("print") else source
-        shown, undescribed = read_variables(debugger, program, file, find_stop_line(file))
+        shown, known = read_variables(debugger, program, file, find_stop_line(file))
         for name, real in truth.items():
             value = shown.get(name)
-            rows.append((build, name, real, value, verdict(real, value, name not in undescribed)))
+            rows.append((build, name, real, value, verdict(real, value, known.get(name))))
     return rows
 
 

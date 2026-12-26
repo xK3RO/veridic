@@ -13,6 +13,7 @@ For each program, LLDB stops the four builds at the line marked `// STOP`, and V
 - **same**: LLDB shows the real value
 - **missing**: LLDB says it has no value, which is honest
 - **undescribed**: the debug info leaves these bytes out, but LLDB shows 0 for them. This is a known LLDB bug, [llvm/llvm-project#42471](https://github.com/llvm/llvm-project/issues/42471), so it's counted on its own
+- **comparison**: LLDB has to compare two numbers to work out the value, and gets it wrong when one is negative. This is a known LLDB bug too, see [finding 0004](findings/0004-negative-comparison.md)
 - **WRONG**: LLDB shows a different value
 
 Each WRONG also says whether LLDB shows an old value of that variable. Veridic makes one more copy that prints a variable every time it changes, so it can tell which change the debugger missed:

@@ -1,6 +1,7 @@
 import re
 
 PIECE = re.compile(r"(.*?)DW_OP_piece (0x[0-9a-f]+)(?:, )?")
+COMPARISON = re.compile(r"DW_OP_(lt|le|gt|ge)\b")
 VARIABLE = re.compile(r'Variable: .*?name = "([^"]*)".*location = (.*), decl = ')
 
 
@@ -26,6 +27,15 @@ def described_bytes(location):
             ranges.append((start, end))
         start = end
     return ranges
+
+
+def known_problem(location, start, size):
+    # a reported LLDB bug that can make this value wrong, or None
+    if not is_described(location, start, size):
+        return "undescribed"
+    if COMPARISON.search(location.split("-> ")[-1]):
+        return "comparison"
+    return None
 
 
 def is_described(location, start, size):

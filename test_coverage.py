@@ -1,6 +1,6 @@
 import unittest
 
-from coverage import described_bytes, find_locations, is_described
+from coverage import described_bytes, find_locations, is_described, known_problem
 
 FIRST_HALF = "[0x100, 0x104) -> DW_OP_reg0 W0, DW_OP_piece 0x8"
 SECOND_HALF = "[0x100, 0x104) -> DW_OP_piece 0x8, DW_OP_reg3 RBX, DW_OP_piece 0x8"
@@ -29,6 +29,12 @@ class TestCoverage(unittest.TestCase):
         line = '     Variable: id = {0x1a4}, name = "p0", type = "main.Point", valid ranges = <block>, '
         line += f"location = {FIRST_HALF}, decl = seed1.swift:15\n"
         self.assertEqual(find_locations("Address: x\n" + line), {"p0": FIRST_HALF})
+
+    def test_known_problems(self):
+        less = "[0x1, 0x2) -> DW_OP_breg14 R14+0, DW_OP_breg3 RBX+0, DW_OP_lt, DW_OP_stack_value"
+        self.assertEqual(known_problem(less, 0, 1), "comparison")
+        self.assertEqual(known_problem(FIRST_HALF, 8, 8), "undescribed")
+        self.assertIsNone(known_problem("[0x1, 0x2) -> DW_OP_left", 0, 8))
 
 
 if __name__ == "__main__":

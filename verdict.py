@@ -29,13 +29,16 @@ def same_value(real, shown):
     return a == b or both_nan
 
 
-def verdict(real, shown, described=True):
+def verdict(real, shown, known=None):
     # None means the debugger admitted it has no value
     if shown is None:
         return "missing"
     # LLDB shows 0 for bytes the debug info leaves out: llvm/llvm-project issue 42471
-    if not described:
+    if known == "undescribed":
         return "undescribed"
     if same_value(real, shown):
         return "same"
+    # LLDB compares negative numbers as if they were huge: llvm/llvm-project issue 202878
+    if known == "comparison":
+        return "comparison"
     return "WRONG"

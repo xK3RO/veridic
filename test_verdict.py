@@ -26,9 +26,14 @@ class TestVerdict(unittest.TestCase):
         self.assertEqual(verdict("9007199254740993", "9007199254740992"), "WRONG")
 
     def test_undescribed_is_not_counted_as_wrong(self):
-        self.assertEqual(verdict("5", "0", described=False), "undescribed")
-        self.assertEqual(verdict("0", "0", described=False), "undescribed")
-        self.assertEqual(verdict("5", None, described=False), "missing")
+        self.assertEqual(verdict("5", "0", known="undescribed"), "undescribed")
+        self.assertEqual(verdict("0", "0", known="undescribed"), "undescribed")
+        self.assertEqual(verdict("5", None, known="undescribed"), "missing")
+
+    def test_comparison_only_excuses_a_wrong_value(self):
+        self.assertEqual(verdict("green", "red", known="comparison"), "comparison")
+        self.assertEqual(verdict("green", "green", known="comparison"), "same")
+        self.assertEqual(verdict("green", None, known="comparison"), "missing")
 
     def test_optionals(self):
         self.assertEqual(verdict("Optional(5)", "5"), "same")
