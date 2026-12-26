@@ -47,3 +47,7 @@ In [finding 0002](0002-stale-value-after-unused-loop.md) the code that changes t
 ## How it was found
 
 `sweep.py 63 1 structs` flagged `p1.y`, and `reduce.py` cut the program from 29 lines to 20.
+
+## Also seen with
+
+`sweep.py 33 1 structs optionals enums`, on Swift 6.4.4 for Linux. `p1.x` is set by `mix` in the same way, and LLDB shows its value from before the call. The compiler output for this one was not checked.
