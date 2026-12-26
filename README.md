@@ -26,7 +26,7 @@ This only sorts the results. Two values with the same label can still have diffe
 
 A WRONG is a lead, not a confirmed bug. Each one needs a check by hand and a search for existing reports.
 
-It handles `Int`, `Bool` and `Double` variables, structs made of them, optionals and simple enums. Each struct field is checked separately, as `p.x`.
+It handles `Int`, `Bool` and `Double` variables, structs made of them, optionals, simple enums and smaller whole numbers such as `UInt8`. Each struct field is checked separately, as `p.x`.
 
 ## Run it
 
@@ -49,13 +49,13 @@ Results can differ between a Mac and Linux, so say which one a finding came from
 
 `sweep.py 0 20` checks seeds 0 to 19 and leaves each program in `build/`, so `compare.py build/seed12.swift` shows seed 12 in full.
 
-Structs, optionals and enums are off by default, so old seeds keep giving the same program. Add the ones you want:
+Structs, optionals, enums and other number sizes are off by default, so old seeds keep giving the same program. Add the ones you want:
 
 ```
-xcrun python3 sweep.py 0 20 structs optionals enums
+xcrun python3 sweep.py 0 20 structs optionals enums sizes
 ```
 
-These programs are saved with longer names, such as `build/seed12_structs_optionals_enums.swift`.
+These programs are saved with longer names, such as `build/seed12_structs_optionals_enums_sizes.swift`.
 
 If a seed has a WRONG value, `reduce.py build/seed12.swift` shrinks that program. It removes lines and blocks for as long as the same variable stays WRONG, and saves the result as `build/seed12_small.swift`. If the program has several WRONG values, add the name of the one to keep, such as `reduce.py build/seed12.swift v5`.
 

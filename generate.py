@@ -18,7 +18,10 @@ EXTRAS = {
     "structs": "struct Point {\n    var x: Int\n    var y: Int\n}\n\n",
     "optionals": "",
     "enums": "enum Color {\n    case red, green, blue\n}\n\n",
+    "sizes": "",
 }
+
+SIZES = ["Int8", "UInt8", "Int16", "UInt16", "Int32", "UInt32"]
 
 
 def int_expression(rng, ints):
@@ -87,6 +90,14 @@ def generate(seed, extras=()):
             body.append(f"    c{i} = {color(rng)}")
             body.append("}")
             ints.append(f"(c{i} == {color(rng)} ? {rng.randint(1, 9)} : {rng.choice(ints)})")
+        elif kind == "sizes":
+            # keeps only the low bits, so a big number can't crash the program
+            body.append(f"var s{i} = {rng.choice(SIZES)}(truncatingIfNeeded: {value})")
+            if rng.random() < 0.5:
+                body.append(f"if {bool_expression(rng, ints)} {{")
+                body.append(f"    s{i} = s{i} &+ {rng.randint(1, 99)}")
+                body.append("}")
+            ints.append(f"Int(s{i})")
         elif kind == "change":
             body.append(f"{rng.choice(changeable)} = {value}")
         elif kind == "if":
