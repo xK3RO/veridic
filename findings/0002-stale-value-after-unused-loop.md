@@ -54,3 +54,15 @@ This is different from [finding 0001](0001-stale-value-after-if.md), where Swift
 ## How it was found
 
 `sweep.py 37 1 structs` flagged `p1.x`, and `reduce.py` cut the program from 35 lines to 22.
+
+## Also seen with
+
+Tuples whose parts trade places, on Swift 6.4.4 for Linux:
+
+```swift
+var q3 = (a &* 14, q1.0 % 2)
+q3 = (q3.1, q3.0)
+checkpoint(q3.0)  // STOP
+```
+
+`q3.1` is really `a &* 14`, but nothing uses it, so the compiler removes the multiplication. LLDB shows the value from before the swap. In the output of `-emit-sil` the old record is still there and nothing says that it ended. Swift 6.6-dev leaves `q3.1` out of the debug info instead, and LLDB fills in 0. `sweep.py 39 1 tuples` found it. It wasn't tested on a Mac.
