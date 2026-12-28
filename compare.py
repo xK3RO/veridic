@@ -5,7 +5,7 @@ from pathlib import Path
 from coverage import find_locations, known_problem
 from history import add_history, missed_change, read_history
 from truth import add_prints, printed_copy, read_truth
-from verdict import same_value, verdict
+from verdict import same_value, shortest_float, verdict
 
 # LLDB says where its own Python module lives
 sys.path.append(subprocess.check_output(["lldb", "-P"], text=True).strip())
@@ -15,6 +15,7 @@ LEVELS = ["-Onone", "-O"]
 # stops LLVM from saving two variables in the same place on the stack
 OWN_SLOTS = ["-Xllvm", "-no-stack-slot-sharing"]
 VERDICTS = ["same", "missing", "undescribed", "comparison", "WRONG"]
+FLOATS = ["Swift.Float", "Swift.Optional<Swift.Float>", "Swift.Float?"]
 
 
 class CheckError(Exception):
@@ -51,6 +52,8 @@ def collect(variable, name, location, start, values, known):
     missing = variable.GetError().Fail()
     shown = variable.GetSummary() or variable.GetValue()
     if shown and not missing:
+        if variable.GetTypeName() in FLOATS:
+            shown = shortest_float(shown)
         values[name] = shown
         known[name] = known_problem(location, start, size)
         return

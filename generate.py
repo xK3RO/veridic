@@ -19,6 +19,7 @@ EXTRAS = {
     "optionals": "",
     "enums": "enum Color {\n    case red, green, blue\n}\n\n",
     "sizes": "",
+    "floats": "",
 }
 
 SIZES = ["Int8", "UInt8", "Int16", "UInt16", "Int32", "UInt32"]
@@ -98,6 +99,14 @@ def generate(seed, extras=()):
                 body.append(f"    s{i} = s{i} &+ {rng.randint(1, 99)}")
                 body.append("}")
             ints.append(f"Int(s{i})")
+        elif kind == "floats":
+            body.append(f"var f{i} = Float({rng.choice(ints)}) / {rng.randint(2, 9)}")
+            if rng.random() < 0.5:
+                body.append(f"if {bool_expression(rng, ints)} {{")
+                body.append(f"    f{i} = f{i} * {rng.randint(2, 9)}")
+                body.append("}")
+            # a comparison, because turning a huge Float into an Int crashes
+            ints.append(f"(f{i} > {rng.randint(1, 9)} ? {rng.randint(1, 9)} : {rng.choice(ints)})")
         elif kind == "change":
             body.append(f"{rng.choice(changeable)} = {value}")
         elif kind == "if":

@@ -1,3 +1,6 @@
+import struct
+
+
 def unwrap(text):
     # Swift prints Optional(5) where LLDB shows 5
     if text.startswith("Optional(") and text.endswith(")"):
@@ -11,6 +14,19 @@ def is_whole_number(text):
         return True
     except ValueError:
         return False
+
+
+def as_float32(number):
+    return struct.unpack("f", struct.pack("f", number))[0]
+
+
+def shortest_float(shown):
+    # LLDB writes the Float 0.1 as 0.100000001, and Swift prints the shortest text that means it
+    if shown == "nil":
+        return shown
+    exact = as_float32(float(shown))
+    texts = (f"{exact:.{digits}g}" for digits in range(1, 10))
+    return next((text for text in texts if as_float32(float(text)) == exact), shown)
 
 
 def same_value(real, shown):

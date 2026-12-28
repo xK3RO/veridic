@@ -1,6 +1,6 @@
 import unittest
 
-from verdict import verdict
+from verdict import shortest_float, verdict
 
 
 class TestVerdict(unittest.TestCase):
@@ -17,6 +17,14 @@ class TestVerdict(unittest.TestCase):
         self.assertEqual(verdict("30.0", "30"), "same")
         self.assertEqual(verdict("0.1", "0.10000000000000001"), "same")
         self.assertEqual(verdict("30.5", "30"), "WRONG")
+
+    def test_floats_are_written_as_swift_writes_them(self):
+        for shown, swift in [("0.100000001", "0.1"), ("0.142857149", "0.14285715"), ("-1.00000001E-7", "-1e-07")]:
+            self.assertEqual(float(shortest_float(shown)), float(swift))
+        # the next Float after 0.1 is a different value
+        self.assertEqual(verdict("0.1", shortest_float("0.100000009")), "WRONG")
+        for same in ("nil", "NaN", "inf"):
+            self.assertEqual(shortest_float(same), same)
 
     def test_infinity_and_nan(self):
         self.assertEqual(verdict("inf", "+Inf"), "same")
