@@ -20,6 +20,7 @@ EXTRAS = {
     "enums": "enum Color {\n    case red, green, blue\n}\n\n",
     "sizes": "",
     "floats": "",
+    "tuples": "",
 }
 
 SIZES = ["Int8", "UInt8", "Int16", "UInt16", "Int32", "UInt32"]
@@ -107,6 +108,13 @@ def generate(seed, extras=()):
                 body.append("}")
             # a comparison, because turning a huge Float into an Int crashes
             ints.append(f"(f{i} > {rng.randint(1, 9)} ? {rng.randint(1, 9)} : {rng.choice(ints)})")
+        elif kind == "tuples":
+            body.append(f"var q{i} = ({value}, {int_expression(rng, ints)})")
+            if rng.random() < 0.5:
+                # both parts trade places in one step
+                body.append(f"q{i} = (q{i}.1, q{i}.0)")
+            ints += [f"q{i}.0", f"q{i}.1"]
+            changeable += [f"q{i}.0", f"q{i}.1"]
         elif kind == "change":
             body.append(f"{rng.choice(changeable)} = {value}")
         elif kind == "if":
