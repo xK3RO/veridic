@@ -48,3 +48,18 @@ So the old value looks valid after the `if`. Whether Swift should add a record a
 ## Also seen with
 
 Enums. In `sweep.py 37 1 enums`, `c5` is changed from `green` to `red` inside an `if`, and LLDB still shows `green`. The debug info has the same gap where the paths join.
+
+## A value the variable never had
+
+```swift
+var v4 = (f3 > 4 ? 1 : (f2 > 5 ? 5 : b)) &- 19
+if (f3 > 4 ? 1 : (f2 > 5 ? 5 : b)) > v4 {
+    v4 = b &+ b
+}
+```
+
+The full program is `findings/0001-value-from-skipped-branch.swift`. `f3` is 12, so `v4` starts at -18 and the `if` makes it 48. On Swift 6.4.4 for Linux, LLDB shows 5. That is `b - 19`, the start value for a choice the program didn't take.
+
+The gap is the same: Swift's own output has a record in each branch and none where they join. LLVM then merges the branches into one block, and the record that stays is the one from the skipped branch. Swift 6.6-dev on Linux says there is no value, which is honest. It wasn't tested on a Mac.
+
+`sweep.py 54 1 floats` found it. The label is "not an old value", because `v4` was never 5.
