@@ -59,3 +59,5 @@ In `before.ll` the debug record for `x` points at `a - 8`. In `after.ll` it poin
 ## How it was found
 
 `sweep.py 28 1 tuples` flagged a tuple whose two parts trade places, and that program had an old value left over, like [finding 0002](0002-stale-value-after-unused-loop.md). A version written by hand to look into it, with `return pair.0 &- pair.1` at the end, showed -3 for a part that was 3. That was a different bug, and it needs neither tuples nor Swift.
+
+Since then, `sweep.py 25 35 minus` flags numbers with the wrong sign in seeds 30 and 50. Those two were not traced through the compiler.

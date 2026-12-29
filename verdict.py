@@ -45,6 +45,12 @@ def same_value(real, shown):
     return a == b or both_nan
 
 
+def wrong_sign(real, shown):
+    """True if the debugger shows -5 for 5, or the other way around."""
+    real = unwrap(real)
+    return is_whole_number(real) and is_whole_number(shown) and int(real) == -int(shown) != 0
+
+
 def verdict(real, shown, known=None):
     # None means the debugger admitted it has no value
     if shown is None:

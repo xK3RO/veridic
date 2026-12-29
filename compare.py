@@ -5,7 +5,7 @@ from pathlib import Path
 from coverage import find_locations, known_problem
 from history import add_history, missed_change, read_history
 from truth import add_prints, printed_copy, read_truth
-from verdict import same_value, shortest_float, verdict
+from verdict import same_value, shortest_float, verdict, wrong_sign
 
 # LLDB says where its own Python module lives
 sys.path.append(subprocess.check_output(["lldb", "-P"], text=True).strip())
@@ -155,6 +155,8 @@ def explain_wrong(debugger, source, rows):
         place = missed_change(history.get(name, []), value, same_value)
         if place:
             note = f"old value, missed a change in: {place}"
+        elif wrong_sign(real, value):
+            note = "wrong sign"
         elif shares_slot(debugger, source, build, name, value):
             note = "shared stack slot"
         else:

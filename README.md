@@ -22,7 +22,9 @@ Each WRONG also says whether LLDB shows an old value of that variable. Veridic m
 - **loop**: a change inside a loop, like [finding 0002](findings/0002-stale-value-after-unused-loop.md)
 - **line**: a change outside both, like [finding 0003](findings/0003-stale-field-after-call.md)
 
-If it isn't an old value, Veridic builds the program again and tells the compiler not to save two variables in the same place on the stack. If the wrong value is gone then, the label is **shared stack slot**, like [finding 0005](findings/0005-shared-stack-slot.md).
+If it isn't an old value but the right number with a minus too many or too few, the label is **wrong sign**, like [finding 0006](findings/0006-wrong-sign.md).
+
+Otherwise, Veridic builds the program again and tells the compiler not to save two variables in the same place on the stack. If the wrong value is gone then, the label is **shared stack slot**, like [finding 0005](findings/0005-shared-stack-slot.md).
 
 This only sorts the results. Two values with the same label can still have different causes.
 

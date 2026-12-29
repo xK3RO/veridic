@@ -1,6 +1,6 @@
 import unittest
 
-from verdict import shortest_float, verdict
+from verdict import shortest_float, verdict, wrong_sign
 
 
 class TestVerdict(unittest.TestCase):
@@ -42,6 +42,12 @@ class TestVerdict(unittest.TestCase):
         self.assertEqual(verdict("green", "red", known="comparison"), "comparison")
         self.assertEqual(verdict("green", "green", known="comparison"), "same")
         self.assertEqual(verdict("green", None, known="comparison"), "missing")
+
+    def test_wrong_sign(self):
+        self.assertTrue(wrong_sign("5", "-5"))
+        self.assertTrue(wrong_sign("Optional(-5)", "5"))
+        for real, shown in [("5", "-6"), ("0", "0"), ("5", "5"), ("nil", "-5"), ("1.5", "-1.5"), ("5", "nil")]:
+            self.assertFalse(wrong_sign(real, shown), (real, shown))
 
     def test_optionals(self):
         self.assertEqual(verdict("Optional(5)", "5"), "same")
