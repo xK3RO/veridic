@@ -15,6 +15,7 @@ PROGRAM = """func work() {
         p1.x = i
     }
     p1 = other
+    update(&v0, 5)
     stop()  // STOP
     v0 = 9
 }
@@ -29,7 +30,7 @@ class TestHistory(unittest.TestCase):
             try:
                 Path("build").mkdir()
                 Path("small.swift").write_text(PROGRAM)
-                copy = add_history(Path("small.swift"), 10, ["p1.x", "p1.y", "v0", "v01"])
+                copy = add_history(Path("small.swift"), 11, ["p1.x", "p1.y", "v0", "v01"])
                 lines = copy.read_text().splitlines()
             finally:
                 os.chdir(old)
@@ -40,6 +41,7 @@ class TestHistory(unittest.TestCase):
             'print("HISTORY", "loop", "p1.x", p1.x)',
             'print("HISTORY", "line", "p1.x", p1.x)',
             'print("HISTORY", "line", "p1.y", p1.y)',
+            'print("HISTORY", "line", "v0", v0)',
         ])
         self.assertEqual(lines[lines.index("        v0 = 2") + 1], prints[1])
 

@@ -21,6 +21,8 @@ EXTRAS = {
     "sizes": "",
     "floats": "",
     "tuples": "",
+    "minus": "",
+    "inout": "@inline(never) func update(_ x: inout Int, _ y: Int) {\n    x = x &+ (y &* 3)\n}\n\n",
 }
 
 SIZES = ["Int8", "UInt8", "Int16", "UInt16", "Int32", "UInt32"]
@@ -115,6 +117,15 @@ def generate(seed, extras=()):
                 body.append(f"q{i} = (q{i}.1, q{i}.0)")
             ints += [f"q{i}.0", f"q{i}.1"]
             changeable += [f"q{i}.0", f"q{i}.1"]
+        elif kind == "minus":
+            body.append(f"let m{i} = {rng.choice(ints)} &- {rng.choice(ints)}")
+            ints.append(f"m{i}")
+        elif kind == "inout":
+            # update gets the variable's address, so it has to be in memory for a moment
+            body.append(f"var u{i} = {value}")
+            body.append(f"update(&u{i}, {rng.choice(ints)})")
+            ints.append(f"u{i}")
+            changeable.append(f"u{i}")
         elif kind == "change":
             body.append(f"{rng.choice(changeable)} = {value}")
         elif kind == "if":
@@ -128,7 +139,9 @@ def generate(seed, extras=()):
             body.append("}")
 
     body.append(f"checkpoint({rng.choice(ints)})  // STOP")
-    body.append(f"return {rng.choice(ints)} ^ {rng.choice(ints)}")
+    # with minus, the compiler may turn the last numbers around to save a step
+    sign = "&-" if "minus" in extras else "^"
+    body.append(f"return {rng.choice(ints)} {sign} {rng.choice(ints)}")
 
     # the argument count is only known when it runs, so the inputs can't be computed early
     call = f"work(CommandLine.arguments.count &+ {rng.randint(0, 50)}, {rng.randint(1, 50)})"

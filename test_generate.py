@@ -15,7 +15,7 @@ class TestGenerate(unittest.TestCase):
             self.assertEqual(generate(seed).count("// STOP"), 1)
 
     def test_extras_show_up_in_some_programs(self):
-        marks = {"structs": "= Point(", "optionals": "? nil :", "enums": "? Color.", "sizes": "(truncatingIfNeeded:", "floats": "= Float(", "tuples": "var q"}
+        marks = {"structs": "= Point(", "optionals": "? nil :", "enums": "? Color.", "sizes": "(truncatingIfNeeded:", "floats": "= Float(", "tuples": "var q", "minus": "let m", "inout": "update(&u"}
         self.assertEqual(set(marks), set(EXTRAS))
         for extra, mark in marks.items():
             programs = [generate(seed, [extra]) for seed in range(20)]
@@ -23,7 +23,7 @@ class TestGenerate(unittest.TestCase):
 
     def test_extras_are_off_by_default(self):
         for seed in range(100):
-            for word in ("Point", "Color", "nil", "truncating", "Float", "var q"):
+            for word in ("Point", "Color", "nil", "truncating", "Float", "var q", "let m", "update"):
                 self.assertNotIn(word, generate(seed))
 
 
