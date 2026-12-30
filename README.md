@@ -20,7 +20,7 @@ Each WRONG also says whether LLDB shows an old value of that variable. Veridic m
 
 - **if**: a change inside an `if`, like [finding 0001](findings/0001-stale-value-after-if.md), or [finding 0007](findings/0007-old-value-in-memory.md) if a function changes the variable too
 - **loop**: a change inside a loop, like [finding 0002](findings/0002-stale-value-after-unused-loop.md)
-- **line**: a change outside both, like [finding 0003](findings/0003-stale-field-after-call.md)
+- **line**: a change outside both, like [finding 0003](findings/0003-stale-field-after-call.md), or [finding 0008](findings/0008-old-value-after-unused-change.md) if nothing uses the new value
 
 If it isn't an old value but the right number with a minus too many or too few, the label is **wrong sign**, like [finding 0006](findings/0006-wrong-sign.md).
 
