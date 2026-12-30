@@ -53,13 +53,13 @@ Results can differ between a Mac and Linux, so say which one a finding came from
 
 `sweep.py 0 20` checks seeds 0 to 19 and leaves each program in `build/`, so `compare.py build/seed12.swift` shows seed 12 in full.
 
-Structs, optionals, enums, other number sizes, `Float`, tuples, more subtraction (`minus`) and variables passed to a function that changes them (`inout`) are off by default, so old seeds keep giving the same program. Add the ones you want:
+Structs, optionals, enums, other number sizes, `Float`, tuples, more subtraction (`minus`), `else` and `switch` (`branches`) and variables passed to a function that changes them (`inout`) are off by default, so old seeds keep giving the same program. Add the ones you want:
 
 ```
-xcrun python3 sweep.py 0 20 structs optionals enums sizes floats tuples minus inout
+xcrun python3 sweep.py 0 20 structs optionals enums sizes floats tuples minus branches inout
 ```
 
-These programs are saved with longer names, such as `build/seed12_structs_optionals_enums_sizes_floats_tuples_minus_inout.swift`.
+These programs are saved with longer names, such as `build/seed12_structs_optionals_enums_sizes_floats_tuples_minus_branches_inout.swift`.
 
 If a seed has a WRONG value, `reduce.py build/seed12.swift` shrinks that program. It removes lines and blocks for as long as the same variable stays WRONG, and saves the result as `build/seed12_small.swift`. If the program has several WRONG values, add the name of the one to keep, such as `reduce.py build/seed12.swift v5`.
 

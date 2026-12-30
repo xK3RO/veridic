@@ -22,6 +22,7 @@ EXTRAS = {
     "floats": "",
     "tuples": "",
     "minus": "",
+    "branches": "",
     "inout": "@inline(never) func update(_ x: inout Int, _ y: Int) {\n    x = x &+ (y &* 3)\n}\n\n",
 }
 
@@ -50,6 +51,28 @@ def bool_expression(rng, ints):
 
 def color(rng):
     return "Color." + rng.choice(["red", "green", "blue"])
+
+
+def branches(rng, name, value, ints):
+    """A variable that gets its value from an if and else, or from a switch."""
+    first, second = int_expression(rng, ints), int_expression(rng, ints)
+    if rng.random() < 0.5:
+        return [
+            f"var {name} = {value}",
+            f"if {bool_expression(rng, ints)} {{",
+            f"    {name} = {first}",
+            "} else {",
+            f"    {name} = {name} &+ ({second})",
+            "}",
+        ]
+    return [
+        f"var {name} = {value}",
+        f"switch {rng.choice(ints)} % 3 {{",
+        f"case 0: {name} = {first}",
+        f"case 1: {name} = {name} &* 3",
+        f"default: {name} = {second}",
+        "}",
+    ]
 
 
 def generate(seed, extras=()):
@@ -120,6 +143,10 @@ def generate(seed, extras=()):
         elif kind == "minus":
             body.append(f"let m{i} = {rng.choice(ints)} &- {rng.choice(ints)}")
             ints.append(f"m{i}")
+        elif kind == "branches":
+            body += branches(rng, f"w{i}", value, ints)
+            ints.append(f"w{i}")
+            changeable.append(f"w{i}")
         elif kind == "inout":
             # update gets the variable's address, so it has to be in memory for a moment
             body.append(f"var u{i} = {value}")

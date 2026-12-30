@@ -3,12 +3,14 @@ from pathlib import Path
 
 from truth import read_lines
 
-CHANGE = re.compile(r"\s*(?:(?:var )?([\w.]+) = |update\(&([\w.]+))")
+CHANGE = re.compile(r"\s*(?:case \d+: |default: )?(?:(?:var )?([\w.]+) = |update\(&([\w.]+))")
 
 
 def block_kind(line):
+    if line.strip() == "} else {":
+        return "if"
     word = line.split()[0]
-    return {"if": "if", "for": "loop"}.get(word, "block")
+    return {"if": "if", "switch": "if", "for": "loop"}.get(word, "block")
 
 
 def add_history(source, stop, names):

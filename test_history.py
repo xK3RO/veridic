@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from history import add_history, missed_change
+from history import CHANGE, add_history, block_kind, missed_change
 from verdict import same_value
 
 PROGRAM = """func work() {
@@ -44,6 +44,12 @@ class TestHistory(unittest.TestCase):
             'print("HISTORY", "line", "v0", v0)',
         ])
         self.assertEqual(lines[lines.index("        v0 = 2") + 1], prints[1])
+
+    def test_else_and_switch_count_as_if(self):
+        self.assertEqual(block_kind("    } else {"), "if")
+        self.assertEqual(block_kind("    switch a % 3 {"), "if")
+        for line in ("    case 0: w1 = a", "    default: w1 = b"):
+            self.assertEqual(CHANGE.match(line)[1], "w1")
 
     def test_old_value_names_the_first_missed_change(self):
         steps = [("line", "5"), ("if", "7"), ("loop", "8")]
