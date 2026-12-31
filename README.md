@@ -26,6 +26,8 @@ If it isn't an old value but the right number with a minus too many or too few, 
 
 Otherwise, Veridic builds the program again and tells the compiler not to save two variables in the same place on the stack. If the wrong value is gone then, the label is **shared stack slot**, like [finding 0005](findings/0005-shared-stack-slot.md).
 
+If none of these fit, the label is **not an old value**. In Swift 6.5 and 6.6-dev that is often a number the compiler made up, like [finding 0009](findings/0009-made-up-value.md).
+
 This only sorts the results. Two values with the same label can still have different causes.
 
 A WRONG is a lead, not a confirmed bug. Each one needs a check by hand and a search for existing reports.
