@@ -51,6 +51,14 @@ docker build -t veridic .
 docker run --rm --privileged -v "$PWD":/veridic veridic python3 sweep.py 0 20
 ```
 
+To try a version of Swift that isn't out yet, name another [image](https://hub.docker.com/r/swiftlang/swift/tags):
+
+```
+docker build -t veridic-main --build-arg IMAGE=swiftlang/swift:nightly-main-noble .
+```
+
+Then use `veridic-main` in the second command. Run the same seeds on both, because a bug that is only in the newer one can still be fixed before it comes out.
+
 Results can differ between a Mac and Linux, so say which one a finding came from.
 
 `sweep.py 0 20` checks seeds 0 to 19 and leaves each program in `build/`, so `compare.py build/seed12.swift` shows seed 12 in full.
