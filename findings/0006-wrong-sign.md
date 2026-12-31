@@ -1,6 +1,6 @@
 # The debugger shows a subtraction with the wrong sign
 
-Status: not reported yet, not confirmed by LLVM developers. A search of LLVM's issues on December 27, 2026 found the same mistake for multiplied decimals, [llvm/llvm-project#220208](https://github.com/llvm/llvm-project/issues/220208), which is open. It found no report for whole numbers and subtraction, but one could have been missed.
+Status: reported as [llvm/llvm-project#257736](https://github.com/llvm/llvm-project/issues/257736), not confirmed by LLVM developers yet. A search of LLVM's issues on December 27, 2026 found the same mistake for multiplied decimals, [llvm/llvm-project#220208](https://github.com/llvm/llvm-project/issues/220208), which is open. It found no report for whole numbers and subtraction, but one could have been missed.
 
 ## Example
 

@@ -1,6 +1,6 @@
 # The debugger shows a made-up number for an unused argument's results
 
-Status: not reported yet. In the nightly builds of Swift 6.5 and 6.6-dev from December 30, 2026, but not in Swift 6.4.4. No matching issue was found in swiftlang/swift on that day.
+Status: reported as [swiftlang/swift#95912](https://github.com/swiftlang/swift/issues/95912), not confirmed by Swift developers yet. In the nightly builds of Swift 6.5 and 6.6-dev from December 30, 2026, but not in Swift 6.4.4. No matching issue was found in swiftlang/swift on that day.
 
 ## Example
 

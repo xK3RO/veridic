@@ -1,6 +1,6 @@
 # LLDB shows a struct field's value from before a function call set it
 
-Status: not reported yet, not confirmed by Swift developers. A web search on December 24, 2026 found no matching report, but Swift's issue list wasn't searched.
+Status: reported as [swiftlang/swift#95913](https://github.com/swiftlang/swift/issues/95913), not confirmed by Swift developers yet.
 
 ## Example
 
