@@ -14,6 +14,8 @@ import lldb
 LEVELS = ["-Onone", "-O"]
 # stops LLVM from saving two variables in the same place on the stack
 OWN_SLOTS = ["-Xllvm", "-no-stack-slot-sharing"]
+# follows variables by instruction instead of by register, which finding 0010 needs
+BY_INSTRUCTION = ["-Xllvm", "-experimental-debug-variable-locations=true"]
 VERDICTS = ["same", "missing", "undescribed", "comparison", "WRONG"]
 FLOATS = ["Swift.Float", "Swift.Optional<Swift.Float>", "Swift.Float?"]
 
@@ -107,7 +109,7 @@ def make_debugger():
 
 
 def check(debugger, source):
-    # returns a list of (build, variable, real, shown, verdict)
+    # returns a list of (build, variable, real, shown, verdict, known problem)
     line = find_stop_line(source)
     programs = {f"plain {level}": compile_swift(source, level) for level in LEVELS}
     # the plain -Onone build tells us which variables exist
@@ -127,15 +129,15 @@ def check(debugger, source):
         shown, known = read_variables(debugger, program, file, find_stop_line(file))
         for name, real in truth.items():
             value = shown.get(name)
-            rows.append((build, name, real, value, verdict(real, value, known.get(name))))
+            rows.append((build, name, real, value, verdict(real, value, known.get(name)), known.get(name)))
     return rows
 
 
-def shares_slot(debugger, source, build, name, value):
-    # True if LLDB stops showing the wrong value once every variable has its own stack slot
+def goes_away(debugger, source, build, name, value, options):
+    # True if LLDB stops showing the wrong value when the program is built with these options
     file = printed_copy(source) if build.startswith("print") else source
     try:
-        program = compile_swift(file, build.split()[1], OWN_SLOTS)
+        program = compile_swift(file, build.split()[1], options)
         shown, _ = read_variables(debugger, program, file, find_stop_line(file))
     except CheckError:
         return False
@@ -151,13 +153,17 @@ def explain_wrong(debugger, source, rows):
     copy = add_history(source, find_stop_line(source), sorted(names))
     history = read_history(compile_swift(copy, "-Onone"))
     notes = []
-    for build, name, real, value, _ in wrong:
+    for build, name, real, value, _, known in wrong:
         place = missed_change(history.get(name, []), value, same_value)
         if place:
             note = f"old value, missed a change in: {place}"
+            if goes_away(debugger, source, build, name, value, BY_INSTRUCTION):
+                note += ", swapped records"
         elif wrong_sign(real, value):
             note = "wrong sign"
-        elif shares_slot(debugger, source, build, name, value):
+        elif known == "constant":
+            note = "fixed number in the debug info"
+        elif goes_away(debugger, source, build, name, value, OWN_SLOTS):
             note = "shared stack slot"
         else:
             note = "not an old value"
@@ -185,7 +191,7 @@ def main():
 
     print(f"\n{source} line {find_stop_line(source)}")
     print(f"{'build':<14}{'variable':<12}{'real':<24}{'LLDB':<24}verdict")
-    for build, name, real, value, result in rows:
+    for build, name, real, value, result, _ in rows:
         print(f"{build:<14}{name:<12}{real:<24}{str(value):<24}{result}")
     print()
     for note in explain_wrong(debugger, source, rows):

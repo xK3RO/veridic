@@ -54,7 +54,7 @@ def main():
     small.write_text("\n".join(after) + "\n")
     delete_tries(source.stem)
 
-    build, name, real, value, _ = wrong_values(debugger, small)[target]
+    build, name, real, value, *_ = wrong_values(debugger, small)[target]
     print(f"{len(before)} lines down to {len(after)} in {tries} tries, saved as {small}\n")
     print(small.read_text())
     print(f"{build} {name}: real {real}, LLDB {value}")

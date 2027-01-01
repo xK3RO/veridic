@@ -53,4 +53,4 @@ That freedom is fine for code, but a record for the debugger should say that the
 
 ## How it was found
 
-`sweep.py 0 50` shows NaN or 0 for a value that is really something else in 9 of the 50 programs on 6.6-dev, and in none of them on 6.4.4. In 7 of the 9, the debug info has the wrong number as a constant, like here. The other 2 weren't looked at. The example was written by hand after reading those programs.
+`sweep.py 0 50` shows NaN or 0 for a value that is really something else in 9 of the 50 programs on 6.6-dev, and in none of them on 6.4.4. In all 9, the debug info has the wrong number as a constant, like here. `sweep.py` now says so with the label "fixed number in the debug info". The example was written by hand after reading those programs.

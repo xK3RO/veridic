@@ -24,9 +24,13 @@ Each WRONG also says whether LLDB shows an old value of that variable. Veridic m
 
 If it isn't an old value but the right number with a minus too many or too few, the label is **wrong sign**, like [finding 0006](findings/0006-wrong-sign.md).
 
+Veridic also builds the program with a setting that makes LLVM keep track of variables in another way. If that gets rid of an old value, the label adds **swapped records**, like [finding 0010](findings/0010-old-value-from-argument.md).
+
+If the debug info has the wrong number itself, instead of a place to read it from, the label is **fixed number in the debug info**. In Swift 6.5 and 6.6-dev that is often a number the compiler made up, like [finding 0009](findings/0009-made-up-value.md).
+
 Otherwise, Veridic builds the program again and tells the compiler not to save two variables in the same place on the stack. If the wrong value is gone then, the label is **shared stack slot**, like [finding 0005](findings/0005-shared-stack-slot.md).
 
-If none of these fit, the label is **not an old value**. In Swift 6.5 and 6.6-dev that is often a number the compiler made up, like [finding 0009](findings/0009-made-up-value.md).
+If none of these fit, the label is **not an old value**.
 
 This only sorts the results. Two values with the same label can still have different causes.
 

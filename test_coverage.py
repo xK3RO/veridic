@@ -1,6 +1,6 @@
 import unittest
 
-from coverage import described_bytes, find_locations, is_described, known_problem
+from coverage import described_bytes, find_locations, is_constant, is_described, known_problem
 
 FIRST_HALF = "[0x100, 0x104) -> DW_OP_reg0 W0, DW_OP_piece 0x8"
 SECOND_HALF = "[0x100, 0x104) -> DW_OP_piece 0x8, DW_OP_reg3 RBX, DW_OP_piece 0x8"
@@ -35,6 +35,18 @@ class TestCoverage(unittest.TestCase):
         self.assertEqual(known_problem(less, 0, 1), "comparison")
         self.assertEqual(known_problem(FIRST_HALF, 8, 8), "undescribed")
         self.assertIsNone(known_problem("[0x1, 0x2) -> DW_OP_left", 0, 8))
+
+    def test_finds_fixed_numbers(self):
+        for fixed in [
+            "<decoding error> 00 00 00 00 00 00 f8 7f",
+            "[0x1, 0x2) -> DW_OP_implicit_value 0x8 0x00 0x00 0x00 0x00 0x00 0x00 0xf8 0x7f",
+            "[0x1, 0x2) -> DW_OP_lit0, DW_OP_stack_value",
+            "DW_OP_consts -5, DW_OP_stack_value",
+        ]:
+            self.assertTrue(is_constant(fixed), fixed)
+        self.assertEqual(known_problem("DW_OP_lit3, DW_OP_stack_value", 0, 8), "constant")
+        for place in [FIRST_HALF, "DW_OP_breg5 RDI+0, DW_OP_lit5, DW_OP_mod, DW_OP_stack_value", ""]:
+            self.assertFalse(is_constant(place), place)
 
 
 if __name__ == "__main__":
