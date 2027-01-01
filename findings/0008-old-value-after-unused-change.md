@@ -43,6 +43,8 @@ After that, the only thing left about `u` is that it lives in memory, and the me
 
 [Finding 0007](0007-old-value-in-memory.md) also reads an old value from memory, but there the new value is used, LLVM deletes the write, and 6.6-dev still does it.
 
+[Finding 0010](0010-old-value-from-argument.md) looks the same, but has another cause and isn't fixed.
+
 ## How it was found
 
 `sweep.py 30 30 inout` flagged seed 36, and `sweep.py 25 30 minus inout` flagged seeds 48 and 54. `reduce.py` cut them to 16 to 19 lines. All three end with a change that nothing uses, and Swift 6.6-dev is honest about all three. The example is a smaller version written by hand.
