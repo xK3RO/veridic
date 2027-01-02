@@ -14,7 +14,7 @@ import lldb
 LEVELS = ["-Onone", "-O"]
 # stops LLVM from saving two variables in the same place on the stack
 OWN_SLOTS = ["-Xllvm", "-no-stack-slot-sharing"]
-# follows variables by instruction instead of by register, which finding 0010 needs
+# follows variables by instruction instead of by register, which findings 0010 and 0011 need
 BY_INSTRUCTION = ["-Xllvm", "-experimental-debug-variable-locations=true"]
 VERDICTS = ["same", "missing", "undescribed", "comparison", "WRONG"]
 FLOATS = ["Swift.Float", "Swift.Optional<Swift.Float>", "Swift.Float?"]
@@ -165,6 +165,8 @@ def explain_wrong(debugger, source, rows):
             note = "fixed number in the debug info"
         elif goes_away(debugger, source, build, name, value, OWN_SLOTS):
             note = "shared stack slot"
+        elif goes_away(debugger, source, build, name, value, BY_INSTRUCTION):
+            note = "register used again"
         else:
             note = "not an old value"
         notes.append(f"{build} {name}: real {real}, LLDB {value} ({note})")

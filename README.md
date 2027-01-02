@@ -30,6 +30,8 @@ If the debug info has the wrong number itself, instead of a place to read it fro
 
 Otherwise, Veridic builds the program again and tells the compiler not to save two variables in the same place on the stack. If the wrong value is gone then, the label is **shared stack slot**, like [finding 0005](findings/0005-shared-stack-slot.md).
 
+If it isn't that either, Veridic tries the other way of keeping track of variables here too. If the wrong value is gone, the label is **register used again**, like [finding 0011](findings/0011-register-used-again.md).
+
 If none of these fit, the label is **not an old value**.
 
 This only sorts the results. Two values with the same label can still have different causes.
