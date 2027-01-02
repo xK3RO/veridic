@@ -1,6 +1,6 @@
 # The debugger shows an old value that was worked out from an argument
 
-Status: not reported yet, not confirmed by LLVM or Swift developers. In the nightly builds of Swift 6.5 and 6.6-dev from December 2026, but not in Swift 6.4.4. The cause is in LLVM. A search of LLVM's and Swift's issues on December 31, 2026 found no matching report, but one could have been missed. The closest is [llvm/llvm-project#39933](https://github.com/llvm/llvm-project/issues/39933), about the same step of the compiler, which was fixed in 2019.
+Status: reported as [llvm/llvm-project#258164](https://github.com/llvm/llvm-project/issues/258164), not confirmed by LLVM developers yet. In the nightly builds of Swift 6.5 and 6.6-dev from December 2026, but not in Swift 6.4.4. The cause is in LLVM. A search of LLVM's and Swift's issues on December 31, 2026 found no matching report, but one could have been missed. The closest is [llvm/llvm-project#39933](https://github.com/llvm/llvm-project/issues/39933), about the same step of the compiler, which was fixed in 2019.
 
 ## Example
 
